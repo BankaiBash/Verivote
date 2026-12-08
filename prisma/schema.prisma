@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ElectionStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+}
+
+model Election {
+  id          String         @id @default(cuid())
+  title       String
+  description String
+  status      ElectionStatus @default(DRAFT)
+  startsAt    DateTime
+  endsAt      DateTime
+
+  candidates Candidate[]
+  tokens     BlindedToken[]
+  ledger     VoteLedger[]
+}
+
+model Candidate {
+  id         String  @id @default(cuid())
+  electionId String
+  name       String
+  party      String?
+  manifesto  String?
+  avatarUrl  String?
+
+  election Election     @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  ledger   VoteLedger[]
+
+  @@index([electionId])
+}
+
+/// Tracks WHO has been issued a ballot token. Never stores what they voted for,
+/// and has NO relation to BlindedToken or VoteLedger.
+model VoterRegistry {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  hasVoted     Boolean   @default(false)
+  otpHash      String?
+  otpExpiresAt DateTime?
+}
+
+/// Only the SHA-256 of the token is stored. No foreign key to any voter:
+/// this table is what decouples identity from the ballot.
+model BlindedToken {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  electionId String
+  used       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  election Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+
+  @@index([electionId])
+}
+
+/// Anonymous, hash-chained ballot ledger. No voter or token reference.
+model VoteLedger {
+  id           String   @id @default(cuid())
+  electionId   String
+  candidateId  String
+  previousHash String
+  currentHash  String   @unique
+  receiptHash  String   @unique
+  createdAt    DateTime @default(now())
+
+  election  Election  @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  candidate Candidate @relation(fields: [candidateId], references: [id])
+
+  @@index([electionId, createdAt])
+}

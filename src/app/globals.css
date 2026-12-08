@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* VeriVote design tokens — Swiss Cryptographic Minimalism */
+@theme inline {
+  --color-obsidian: #0a0a0c;
+  --color-slate: #141418;
+  --color-line: #27272a;
+  --color-ink: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-faint: #71717a;
+  --color-verified: #10b981;
+  --color-verified-dim: rgba(16, 185, 129, 0.12);
+  --color-warn: #f59e0b;
+  --color-danger: #ef4444;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-obsidian);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(16, 185, 129, 0.3);
+}
+
+:focus-visible {
+  outline: 1px solid var(--color-verified);
+  outline-offset: 2px;
+}
